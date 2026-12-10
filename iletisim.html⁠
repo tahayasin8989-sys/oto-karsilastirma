@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OtoKıyas - Araç Öner ve İletişim</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Ortak Üst Menü -->
+    <header class="site-header">
+        <div class="container header-icerik">
+            <a href="index.html" class="logo">Oto<span>Kıyas</span></a>
+            <nav class="ana-menu">
+                <ul>
+                    <li><a href="index.html">Araç Vitrini</a></li>
+                    <li><a href="hesaplama.html">Yakıt & Kıyas</a></li>
+                    <li><a href="iletisim.html" class="aktif">Araç Öner</a></li>
+                </ul>
+            </nav>
+            <button id="tema-btn" class="tema-butonu" aria-label="Temayı Değiştir">🌙 Koyu Mod</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero-bolumu">
+            <h1>Vitrine Yeni Araç Öner</h1>
+            <p>Kıyaslanmasını istediğiniz modeli veya görüşlerinizi bize iletin. Form alanları JavaScript ile doğrulanmaktadır.</p>
+        </section>
+
+        <!-- JavaScript Doğrulamalı Form Alanı (Rubrik Zorunlu Şartı) -->
+        <section class="kart-kutu form-konteyner">
+            <form id="oneri-form" novalidate>
+                <div class="form-grup">
+                    <label for="ad-soyad">Adınız Soyadınız *</label>
+                    <input type="text" id="ad-soyad" placeholder="Örn: Taha Yasin">
+                    <small class="hata-mesaji" id="hata-ad"></small>
+                </div>
+
+                <div class="form-grup">
+                    <label for="eposta">E-Posta Adresiniz *</label>
+                    <input type="email" id="eposta" placeholder="ornek@ogrenci.arel.edu.tr">
+                    <small class="hata-mesaji" id="hata-eposta"></small>
+                </div>
+
+                <div class="form-grup">
+                    <label for="onerilen-arac">Önerdiğiniz Marka ve Model *</label>
+                    <input type="text" id="onerilen-arac" placeholder="Örn: BMW 116d F20 veya Honda Civic">
+                    <small class="hata-mesaji" id="hata-arac"></small>
+                </div>
+
+                <div class="form-grup">
+                    <label for="mesaj">Notunuz / Beklenen Piyasa Fiyatı *</label>
+                    <textarea id="mesaj" rows="4" placeholder="En az 10 karakterlik açıklama yazınız..."></textarea>
+                    <small class="hata-mesaji" id="hata-mesaj"></small>
+                </div>
+
+                <button type="submit" class="ana-buton">Öneriyi Gönder</button>
+            </form>
+
+            <!-- Başarılı Gönderim Mesajı -->
+            <div id="form-basari" class="sonuc-kutusu basari-kutusu gizli"></div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; 2026 OtoKıyas - Web Programlama Dönem Sonu Projesi</p>
+            <p class="alt-not">Veriler örnek amaçlıdır. Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
