@@ -1,0 +1,348 @@
+// 1. ARAÇ VERİLERİ (Rubrik Şartı: Dizi ve Nesne Kullanımı)
+const araclar = [
+    {
+        id: 1,
+        marka: "Alfa Romeo",
+        model: "Giulietta 1.6 JTDm",
+        yil: 2015,
+        yakit: "Dizel",
+        beygir: 105,
+        tork: 320,
+        tuketim: 4.5,
+        fiyat: 965000,
+        gorsel: "https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+        id: 2,
+        marka: "Volkswagen",
+        model: "Golf 7.5 1.4 TSI",
+        yil: 2018,
+        yakit: "Benzin",
+        beygir: 125,
+        tork: 200,
+        tuketim: 5.8,
+        fiyat: 1180000,
+        gorsel: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+        id: 3,
+        marka: "Seat",
+        model: "Leon 1.6 TDI FR",
+        yil: 2017,
+        yakit: "Dizel",
+        beygir: 115,
+        tork: 250,
+        tuketim: 4.4,
+        fiyat: 1050000,
+        gorsel: "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+        id: 4,
+        marka: "Opel",
+        model: "Astra K 1.6 CDTI",
+        yil: 2017,
+        yakit: "Dizel",
+        beygir: 136,
+        tork: 320,
+        tuketim: 4.6,
+        fiyat: 940000,
+        gorsel: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+        id: 5,
+        marka: "Audi",
+        model: "A3 Sportback 1.0 TFSI",
+        yil: 2018,
+        yakit: "Benzin",
+        beygir: 116,
+        tork: 200,
+        tuketim: 5.2,
+        fiyat: 1290000,
+        gorsel: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+        id: 6,
+        marka: "BMW",
+        model: "116d F20 M Sport",
+        yil: 2016,
+        yakit: "Dizel",
+        beygir: 116,
+        tork: 270,
+        tuketim: 4.3,
+        fiyat: 1240000,
+        gorsel: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=600&q=80"
+    }
+];
+
+// Global Değişkenler (localStorage ile Favoriler ve Döviz Kuru)
+let favoriler = JSON.parse(localStorage.getItem("otoFavoriler")) || [];
+let euroKuru = 36.50; // API yanıt vermezse kullanılacak yedek kur
+
+// Sayfa Yüklendiğinde Çalışacak Ana Fonksiyon
+document.addEventListener("DOMContentLoaded", () => {
+    temaAyarla();
+    favSayacGuncelle();
+
+    // Sadece index.html sayfasındaysak vitrin ve API kodlarını çalıştır
+    if (document.getElementById("arac-listesi")) {
+        canliKurGetir();
+        araclariListele(araclar);
+        filtreOlaylariniKur();
+    }
+
+    // Sadece hesaplama.html sayfasındaysak hesaplayıcı ve kıyaslamayı çalıştır
+    if (document.getElementById("yakit-form")) {
+        yakitHesaplayiciKur();
+        kiyaslamaModuluKur();
+    }
+
+    // Sadece iletisim.html sayfasındaysak form doğrulamayı çalıştır
+    if (document.getElementById("oneri-form")) {
+        formDogrulamaKur();
+    }
+});
+
+// 2. KARANLIK MOD (localStorage Desteği)
+function temaAyarla() {
+    const temaBtn = document.getElementById("tema-btn");
+    const kayitliTema = localStorage.getItem("otoTema");
+
+    if (kayitliTema === "koyu") {
+        document.body.classList.add("koyu-tema");
+        if (temaBtn) temaBtn.textContent = "☀️ Açık Mod";
+    }
+
+    if (temaBtn) {
+        temaBtn.addEventListener("click", () => {
+            document.body.classList.toggle("koyu-tema");
+            const koyuMu = document.body.classList.contains("koyu-tema");
+            localStorage.setItem("otoTema", koyuMu ? "koyu" : "acik");
+            temaBtn.textContent = koyuMu ? "☀️ Açık Mod" : "🌙 Koyu Mod";
+        });
+    }
+}
+
+// 3. CANLI DÖVİZ API İLE VERİ ÇEKME (Ekstra Puan Özelliği)
+async function canliKurGetir() {
+    const dovizKutusu = document.getElementById("doviz-kutusu");
+    try {
+        const yanit = await fetch("https://api.frankfurter.app/latest?from=EUR&to=TRY");
+        if (!yanit.ok) throw new Error("API bağlantı hatası");
+        const veri = await yanit.json();
+        euroKuru = veri.rates.TRY;
+        dovizKutusu.textContent = `💶 Canlı Euro Kuru: 1 € = ${euroKuru.toFixed(2)} TL`;
+        araclariListele(araclar); // Güncel kurla fiyatları yenile
+    } catch (hata) {
+        dovizKutusu.textContent = `⚠️ Canlı kur alınamadı (Tahmini kur: 1 € = ${euroKuru} TL)`;
+    }
+}
+
+// 4. ARAÇ KARTLARINI DÖNGÜ İLE EKRANA BASMA
+function araclariListele(liste) {
+    const konteyner = document.getElementById("arac-listesi");
+    if (!konteyner) return;
+
+    konteyner.innerHTML = "";
+
+    if (liste.length === 0) {
+        konteyner.innerHTML = "<p>Arama kriterinize uygun araç bulunamadı.</p>";
+        return;
+    }
+
+    liste.forEach((arac) => {
+        const favorideMi = favoriler.includes(arac.id);
+        const euroKarsiligi = Math.round(arac.fiyat / euroKuru).toLocaleString("tr-TR");
+
+        const kart = document.createElement("article");
+        kart.className = "arac-kart";
+        kart.innerHTML = `
+            <img src="${arac.gorsel}" alt="${arac.marka} ${arac.model}" class="arac-gorsel">
+            <div class="arac-icerik">
+                <div class="arac-ust">
+                    <span>${arac.yil} Model</span>
+                    <span class="yakit-etiket">${arac.yakit}</span>
+                </div>
+                <h3>${arac.marka} ${arac.model}</h3>
+                <ul class="ozellik-listesi">
+                    <li><span>Güç / Tork:</span> <strong>${arac.beygir} HP / ${arac.tork} Nm</strong></li>
+                    <li><span>Ort. Tüketim:</span> <strong>${arac.tuketim} L / 100 km</strong></li>
+                </ul>
+                <div class="fiyat-alani">${arac.fiyat.toLocaleString("tr-TR")} TL</div>
+                <div class="euro-fiyat">≈ ${euroKarsiligi} € (Güncel Kur)</div>
+                <button class="fav-btn ${favorideMi ? "eklendi" : ""}" onclick="favoriDegistir(${arac.id})">
+                    ${favorideMi ? "★ Favorilerden Çıkar" : "☆ Favorilere Ekle"}
+                </button>
+            </div>
+        `;
+        konteyner.appendChild(kart);
+    });
+}
+
+// 5. FAVORİ EKLEME / ÇIKARMA (localStorage)
+function favoriDegistir(id) {
+    if (favoriler.includes(id)) {
+        favoriler = favoriler.filter((favId) => favId !== id);
+    } else {
+        favoriler.push(id);
+    }
+    localStorage.setItem("otoFavoriler", JSON.stringify(favoriler));
+    favSayacGuncelle();
+    filtreUygula();
+}
+
+function favSayacGuncelle() {
+    const sayac = document.getElementById("fav-sayac");
+    if (sayac) sayac.textContent = favoriler.length;
+}
+
+// 6. ARAMA VE FİLTRELEME ETKİLEŞİMİ
+let aktifFiltre = "hepsi";
+
+function filtreOlaylariniKur() {
+    const aramaInput = document.getElementById("arama-input");
+    const filtreButonlari = document.querySelectorAll(".filtre-btn");
+
+    aramaInput.addEventListener("input", filtreUygula);
+
+    filtreButonlari.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            filtreButonlari.forEach((b) => b.classList.remove("aktif"));
+            btn.classList.add("aktif");
+            aktifFiltre = btn.dataset.filtre;
+            filtreUygula();
+        });
+    });
+}
+
+function filtreUygula() {
+    const aramaMetni = document.getElementById("arama-input").value.toLowerCase().trim();
+
+    const filtrelenmis = araclar.filter((arac) => {
+        const isimUyumu = `${arac.marka} ${arac.model}`.toLowerCase().includes(aramaMetni);
+        if (!isimUyumu) return false;
+
+        if (aktifFiltre === "favoriler") return favoriler.includes(arac.id);
+        if (aktifFiltre !== "hepsi") return arac.yakit === aktifFiltre;
+        return true;
+    });
+
+    araclariListele(filtrelenmis);
+}
+
+// 7. YAKIT MALİYETİ HESAPLAYICI (hesaplama.html)
+function yakitHesaplayiciKur() {
+    const form = document.getElementById("yakit-form");
+    const sonucKutusu = document.getElementById("yakit-sonuc");
+
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const mesafe = parseFloat(document.getElementById("mesafe").value);
+        const tuketim = parseFloat(document.getElementById("tuketim").value);
+        const fiyat = parseFloat(document.getElementById("litre-fiyat").value);
+
+        const harcananLitre = (mesafe / 100) * tuketim;
+        const toplamTutar = harcananLitre * fiyat;
+        const kmBasina = toplamTutar / mesafe;
+
+        sonucKutusu.classList.remove("gizli");
+        sonucKutusu.innerHTML = `
+            <p>Toplam Yakıt: <strong>${harcananLitre.toFixed(2)} Litre</strong></p>
+            <p>Toplam Maliyet: <strong>${toplamTutar.toFixed(2)} TL</strong></p>
+            <p>Kilometre Başına: <strong>${kmBasina.toFixed(2)} TL/km</strong></p>
+        `;
+    });
+}
+
+// 8. İKİ ARACI YAN YANA KIYASLAMA (hesaplama.html)
+function kiyaslamaModuluKur() {
+    const sec1 = document.getElementById("arac1-sec");
+    const sec2 = document.getElementById("arac2-sec");
+    const kiyasBtn = document.getElementById("kiyasla-btn");
+    const sonucAlani = document.getElementById("kiyas-sonuc");
+
+    araclar.forEach((arac, index) => {
+        sec1.innerHTML += `<option value="${arac.id}">${arac.marka} ${arac.model}</option>`;
+        sec2.innerHTML += `<option value="${arac.id}" ${index === 1 ? "selected" : ""}>${arac.marka} ${arac.model}</option>`;
+    });
+
+    kiyasBtn.addEventListener("click", () => {
+        const a1 = araclar.find((a) => a.id == sec1.value);
+        const a2 = araclar.find((a) => a.id == sec2.value);
+
+        sonucAlani.innerHTML = `
+            <table class="kiyas-tablo">
+                <tr>
+                    <th>Özellik</th>
+                    <th>${a1.marka}</th>
+                    <th>${a2.marka}</th>
+                </tr>
+                <tr>
+                    <td>Model</td>
+                    <td>${a1.model}</td>
+                    <td>${a2.model}</td>
+                </tr>
+                <tr>
+                    <td>Güç / Tork</td>
+                    <td>${a1.beygir} HP / ${a1.tork} Nm</td>
+                    <td>${a2.beygir} HP / ${a2.tork} Nm</td>
+                </tr>
+                <tr>
+                    <td>Tüketim</td>
+                    <td>${a1.tuketim} L</td>
+                    <td>${a2.tuketim} L</td>
+                </tr>
+                <tr>
+                    <td>Fiyat</td>
+                    <td>${a1.fiyat.toLocaleString("tr-TR")} TL</td>
+                    <td>${a2.fiyat.toLocaleString("tr-TR")} TL</td>
+                </tr>
+            </table>
+        `;
+    });
+}
+
+// 9. FORM DOĞRULAMA (iletisim.html - Rubrik Zorunlu Şartı)
+function formDogrulamaKur() {
+    const form = document.getElementById("oneri-form");
+    const basariKutusu = document.getElementById("form-basari");
+
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        let gecerliMi = true;
+
+        const ad = document.getElementById("ad-soyad").value.trim();
+        const eposta = document.getElementById("eposta").value.trim();
+        const arac = document.getElementById("onerilen-arac").value.trim();
+        const mesaj = document.getElementById("mesaj").value.trim();
+
+        // Hata mesajlarını sıfırla
+        document.querySelectorAll(".hata-mesaji").forEach((el) => (el.textContent = ""));
+        basariKutusu.classList.add("gizli");
+
+        if (ad.length < 3) {
+            document.getElementById("hata-ad").textContent = "Lütfen en az 3 karakterli ad soyad giriniz.";
+            gecerliMi = false;
+        }
+
+        if (!eposta.includes("@") || !eposta.includes(".")) {
+            document.getElementById("hata-eposta").textContent = "Lütfen geçerli bir e-posta adresi giriniz.";
+            gecerliMi = false;
+        }
+
+        if (arac.length < 2) {
+            document.getElementById("hata-arac").textContent = "Lütfen önermek istediğiniz araç modelini yazınız.";
+            gecerliMi = false;
+        }
+
+        if (mesaj.length < 10) {
+            document.getElementById("hata-mesaj").textContent = "Lütfen en az 10 karakterlik bir açıklama yazınız.";
+            gecerliMi = false;
+        }
+
+        if (gecerliMi) {
+            basariKutusu.classList.remove("gizli");
+            basariKutusu.textContent = `Teşekkürler ${ad}! "${arac}" öneriniz başarıyla alındı.`;
+            form.reset();
+        }
+    });
+}
