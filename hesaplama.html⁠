@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OtoKıyas - Yakıt Maliyeti ve Teknik Kıyaslama</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Ortak Üst Menü -->
+    <header class="site-header">
+        <div class="container header-icerik">
+            <a href="index.html" class="logo">Oto<span>Kıyas</span></a>
+            <nav class="ana-menu">
+                <ul>
+                    <li><a href="index.html">Araç Vitrini</a></li>
+                    <li><a href="hesaplama.html" class="aktif">Yakıt & Kıyas</a></li>
+                    <li><a href="iletisim.html">Araç Öner</a></li>
+                </ul>
+            </nav>
+            <button id="tema-btn" class="tema-butonu" aria-label="Temayı Değiştir">🌙 Koyu Mod</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero-bolumu">
+            <h1>Yakıt Maliyeti Hesaplama & Araç Kıyaslama</h1>
+            <p>Yolculuk masrafınızı anında hesaplayın veya iki farklı modeli teknik özellikleriyle yan yana kıyaslayın.</p>
+        </section>
+
+        <!-- İki Sütunlu Hesaplama ve Kıyaslama Alanı -->
+        <div class="iki-sutun-grid">
+            
+            <!-- 1. Modül: Yakıt Maliyeti Hesaplayıcı -->
+            <section class="kart-kutu">
+                <h2>⛽ Yolculuk Yakıt Maliyeti</h2>
+                <form id="yakit-form">
+                    <div class="form-grup">
+                        <label for="mesafe">Gidilecek Mesafe (km):</label>
+                        <input type="number" id="mesafe" placeholder="Örn: 60" min="1" required>
+                    </div>
+                    <div class="form-grup">
+                        <label for="tuketim">Ortalama Tüketim (L / 100 km):</label>
+                        <input type="number" id="tuketim" step="0.1" placeholder="Örn: 5.5" min="1" required>
+                    </div>
+                    <div class="form-grup">
+                        <label for="litre-fiyat">Güncel Yakıt Litre Fiyatı (TL):</label>
+                        <input type="number" id="litre-fiyat" step="0.01" value="44.50" min="1" required>
+                    </div>
+                    <button type="submit" class="ana-buton">Maliyeti Hesapla</button>
+                </form>
+                <div id="yakit-sonuc" class="sonuc-kutusu gizli"></div>
+            </section>
+
+            <!-- 2. Modül: İki Aracı Yan Yana Kıyaslama -->
+            <section class="kart-kutu">
+                <h2>⚖️ İki Modeli Kıyasla</h2>
+                <div class="form-grup">
+                    <label for="arac1-sec">1. Araç Seçimi:</label>
+                    <select id="arac1-sec"></select>
+                </div>
+                <div class="form-grup">
+                    <label for="arac2-sec">2. Araç Seçimi:</label>
+                    <select id="arac2-sec"></select>
+                </div>
+                <button id="kiyasla-btn" type="button" class="ana-buton ikincil-buton">Modelleri Karşılaştır</button>
+                <div id="kiyas-sonuc" class="kiyas-tablosu-alani"></div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; 2026 OtoKıyas - Web Programlama Dönem Sonu Projesi</p>
+            <p class="alt-not">Veriler örnek amaçlıdır. Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
